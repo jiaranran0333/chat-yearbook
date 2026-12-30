@@ -96,7 +96,7 @@ function panel(){
 $('tabs').innerHTML=['封面设计','报告内容','数据导入'].map((v,i)=>'<button onclick="switchTab('+i+')" class="'+(tab===i?'on':'')+'">'+ico(['pen','book','data'][i])+v+'</button>').join('')
 let badge=d.demo?'<span class="badge">示例数据</span>':''
 $('form').innerHTML=tab===0?'<div class="row" style="margin-bottom:18px"><strong>基本信息</strong><div class="space"></div>'+badge+'</div>'+field('title','报告标题',10)+'<div class="row">'+field('name','昵称',10)+field('year','报告年份',4)+'</div>'+field('line','封面寄语',22)+'<hr><h3>配色主题</h3><div class="colors">'+themes.map(([name,a,b,c],i)=>'<button class="'+(i===d.theme?'on':'')+'" onclick="d.theme='+i+';panel();render()"><i style="background:linear-gradient(118deg,'+a+' 49%,'+b+' 49% 74%,'+c+' 74%)"></i>'+name+'</button>').join('')+'</div><button class="wide" style="margin-top:20px" onclick="switchTab(2);guide()">手机如何制作和导入 CSV？</button><div class="hint small">'+ico('lock')+'数据仅在本机处理，关闭前记得导出。</div>':tab===1?'<div class="row"><strong>选择展示章节</strong><div class="space"></div>'+badge+'</div><p class="small">点击章节编辑，取消勾选可隐藏该页。</p>'+chapters.slice(1).map((name,j)=>{let i=j+1,show=!d.hide.includes(i),open=expanded===i&&show;return '<div class="section '+(open?'active':'')+'"><div class="row"><input type="checkbox" aria-label="展示'+name+'" '+(show?'checked':'')+' onchange="toggle('+i+')"><button class="plain" onclick="'+(show?(open?'expanded=-1;panel()':'go('+i+')'):'toggle('+i+')')+'">'+name+'<span class="space"></span>'+(open?'−':'+')+'</button></div>'+(open?'<div class="edit">'+fields[i].map(a=>field(...a)).join('')+'</div>':'')+'</div>'}).join('')+'<button class="wide" onclick="clearAsk()">清空统计，手动填写</button>':
-'<h3>导入聊天记录</h3><p class="small">支持 Alpha 单聊 JSON 原文件（含 conversation 和 messages）。选择统计年份后，直接选择文件即可自动识别收发双方，无需修改发送者名称。按北京时间统计，排除系统消息。</p><button class="wide" onclick="guide()">手机 / 微信怎么导出 CSV？</button><button class="wide" onclick="makeCSV()">手机录入 · 粘贴表格 · 生成 CSV</button><p class="small">选择已整理的单聊明文文件。导入后会替换统计数据，保留封面设计，年份按下方设置。</p>'+field('year','统计年份',4)+'<label>记录中代表自己的发送者名称<input id="me" value="我"></label><input id="file" type="file" hidden  onchange="importFile(this)"><button class="wide primary" onclick="$(\'file\').click()">选择 JSON / CSV / TXT 文件</button><button class="wide" onclick="sample()">下载 CSV 模板</button><p id="msg" role="status"></p><details><summary>查看文件格式</summary><p class="small">UTF-8，每行一条。CSV 表头为 时间,好友,发送者,内容,类型。JSON 使用同样字段的对象数组，也支持 time、friend、sender、content、type。TXT 用制表符分隔这五列，无表头。时间精确到秒，按文件中的本地时间统计。类型可填文本、语音、表情、图片。仅支持整理后的单聊记录。</p></details><hr><h3>没有聊天文件？</h3><button class="wide" onclick="clearAsk()">从空白开始手填</button><button class="wide" onclick="switchTab(1)">编辑当前数据</button>'
+'<h3>导入聊天记录</h3><p class="small">支持 Alpha 单聊 JSON 原文件（含 conversation 和 messages）。选择统计年份后，直接选择文件即可自动识别收发双方，无需修改发送者名称。按北京时间统计，排除系统消息。</p><button class="wide" onclick="guide()">手机 / 微信怎么导出 CSV？</button><button class="wide" onclick="makeCSV()">手机录入 · 粘贴表格 · 生成 CSV</button><p class="small">选择已整理的单聊明文文件。导入后会替换统计数据，保留封面设计，年份按下方设置。</p>'+field('year','统计年份',4)+'<label>记录中代表自己的发送者名称<input id="me" value="我"></label><input id="file" multiple type="file" hidden  onchange="importFile(this)"><button class="wide primary" onclick="$(\'file\').click()">选择文件（可多选）</button><input id="folder" hidden type="file" webkitdirectory multiple onchange="importFile(this)"><button class="wide" onclick="document.getElementById(&quot;folder&quot;).click()">批量导入文件夹</button><p class="small">文件夹会递归读取 JSON，请选择同一账号的单聊导出目录。大批量建议用电脑 Chrome。每次导入替换当前统计。</p><button class="wide" onclick="sample()">下载 CSV 模板</button><p id="msg" role="status"></p><details><summary>查看文件格式</summary><p class="small">UTF-8，每行一条。CSV 表头为 时间,好友,发送者,内容,类型。JSON 使用同样字段的对象数组，也支持 time、friend、sender、content、type。TXT 用制表符分隔这五列，无表头。时间精确到秒，按文件中的本地时间统计。类型可填文本、语音、表情、图片。仅支持整理后的单聊记录。</p></details><hr><h3>没有聊天文件？</h3><button class="wide" onclick="clearAsk()">从空白开始手填</button><button class="wide" onclick="switchTab(1)">编辑当前数据</button>'
 }
 function blank(){for(let a of fields.flat())d[a[0]]=a[2]===0?0:'';d.demo=false;d.hide=[];month=-1}
 function clearAsk(){modal('清空当前统计？','<p>保留封面设置，清除所有章节内容。此操作无法撤销。</p><button class="primary wide" onclick="blank();current=1;switchTab(1);closeBox()">清空并填写</button>')}
@@ -112,11 +112,25 @@ document.onkeydown=e=>{if($('modal').open||/INPUT|TEXTAREA/.test(e.target.tagNam
 function save(s,name,mime){let url=URL.createObjectURL(new Blob([s],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)}
 function sample(){save('\ufeff时间,好友,发送者,内容,类型\r\n'+[1,2,3].flatMap(i=>['12:00:00,阿梨,我,周末见,文本','12:00:05,阿梨,阿梨,好呀,文本','12:01:00,阿梨,我,[表情],表情'].map(s=>(Number(d.year)||2026)+'-01-0'+i+' '+s)).join('\r\n'),'单聊模板.csv','text/csv')}
 function csv(s){let out=[],row=[],str='',q=false;for(let i=0;i<s.length;i++){let c=s[i];if(c==='"'){if(q&&s[i+1]==='"'){str+=c;i++}else q=!q}else if(!q&&(c===','||c==='\n')){row.push(str.trim());str='';if(c==='\n'){out.push(row);row=[]}}else str+=c}if(q)throw Error('CSV 引号不完整');if(row.length||str.trim())out.push([...row,str.trim()]);return out}
-function parse(s,ext,me,y){
+function parse(s,ext,me,y,batch){
 s=s.replace(/^\uFEFF/,'').trim();let rows
 if(ext==='json'){rows=JSON.parse(s);if(!Array.isArray(rows)&&Array.isArray(rows?.messages)&&rows.conversation){
 let c=rows.conversation,f=String(c.display_name||'好友'),ok=[],bad=0,other=0,sys=0,years=new Set()
 if(Number(c.kind)!==1)throw Error('目前仅支持 Alpha 单聊，请选择单个好友的 JSON。')
+
+let seen
+if(batch){
+let id=String(c.id),base=f,i=1
+if(batch.account!=null&&batch.account!==rows.account_id)throw Error('账号不同')
+batch.account=rows.account_id
+if(!batch.names.has(id)){
+while(batch.used.has(f))f=base+' ('+(++i)+')'
+batch.names.set(id,f);batch.used.add(f)
+}
+f=batch.names.get(id)
+if(!batch.ids.has(id))batch.ids.set(id,new Set())
+seen=batch.ids.get(id)
+}
 for(let r of rows.messages){
 if(r?.category==='system'){sys++;continue}
 let ms=Number(r?.sent_at_unix_ms),date=new Date(ms+28800000),yr=date.getUTCFullYear(),dir=Number(r?.direction)
@@ -126,9 +140,11 @@ if(yr!==y){other++;continue}
 let mine=String(r.sender_id)!==String(c.id)
 if(mine!==(dir===2)){bad++;continue}
 let type=String(r.category||r.kind||'unknown')
+if(seen){let uid=r.server_id&&String(r.server_id)!=='0'?r.server_id:r.id
+if(uid){let key=String(uid)+'/'+ms+'/'+dir;if(seen.has(key)){batch.dup++;continue}seen.add(key)}}
 ok.push({time:ms/1000,f,mine,msg:type==='text'?String(r.text||'').trim():'',type,mo:date.getUTCMonth()+1,day:Math.floor((ms+28800000)/86400000)})
 }
-if(!ok.length)throw Error(years.size?'所选年份没有记录。文件包含年份：'+[...years].join('、'):'未找到可识别的单聊消息。')
+if(!batch&&!ok.length)throw Error(years.size?'所选年份没有记录。文件包含年份：'+[...years].join('、'):'未找到可识别的单聊消息。')
 return {ok,bad,other,sys}
 }
 if(!Array.isArray(rows))throw Error('JSON 应为数组')}
@@ -141,7 +157,7 @@ let [,yr,mo,day,h,min,sec]=m.map(Number),time=Date.UTC(yr,mo-1,day,h,min,sec)/10
 if(mo<1||mo>12||day<1||day>new Date(Date.UTC(yr,mo,0)).getUTCDate()||h>23||min>59||sec>59){bad++;continue}
 if(yr!==y){other++;continue}
 ok.push({time,f,mine:who===me,msg,type,mo,day:Math.floor(time/86400)})}
-if(!ok.length)throw Error('该年份没有有效记录。请检查时间、列名和年份。')
+if(!batch&&!ok.length)throw Error('该年份没有有效记录。请检查时间、列名和年份。')
 return {ok,bad,other}}
 
 function analyze(a){
@@ -163,12 +179,42 @@ for(let v of new Set(w))if(v.length>1&&v.length<=10&&!/^\d+$/.test(v)&&!['我们
 }}}
 const top=m=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>clip(k,16)+' '+v).join('\n'),date=k=>new Date(k*86400000).toISOString().slice(5,10).replace('-','.')
 return {sent,recv:a.length-sent,people:friends.size,days:days.size,months:months.join(' '),friends:top([...friends].map(([k,x])=>[k,x.count])),streak:best,pal:clip(pal,10),period:date(end-best+1)+' — '+date(end),fast:[...friends].filter(([,x])=>x.n).sort(([,x],[,y])=>y.fast/y.n-x.fast/x.n).slice(0,6).map(([k,x])=>clip(k,12)+'（'+x.n+'次） '+(100*x.fast/x.n).toFixed(1)+'%').join('\n'),phrases:top(phrases),words:top(words),emoji,voice,award:'连续打卡奖',winner:clip(pal,10),reason:'最长连续聊天 '+best+' 天。谢谢你，把普通的一天也变得值得分享。'}}
-async function importFile(el){let file=el.files[0];if(!file)return;let msg=$('msg'),me=$('me').value.trim(),year=Number(d.year);el.value=''
-try{if(!me||!/^\d{4}$/.test(d.year))throw Error('请填写四位年份和自己的名称。');msg.textContent='正在本机统计…';let {ok,bad,other,sys=0}=parse(await file.text(),file.name.split('.').pop().toLowerCase(),me,year)
-msg.textContent="正在本机分析 "+ok.length+" 条消息…";await new Promise(resolve=>setTimeout(resolve,40));let res=analyze(ok);msg.textContent=''
-modal('核对导入结果','<p>'+year+' 年共 '+fmt(ok.length)+' 条消息，涉及 '+res.people+' 个会话。发出 '+res.sent+' 条，收到 '+res.recv+' 条。</p><p>排除 '+sys+' 条系统消息，跳过 '+bad+' 条格式异常记录和 '+other+' 条其他年份的记录。</p>'+(!res.sent?'<p>未找到本人发言，请核对发送者名称。</p>':'')+'<p class="small">确认后替换当前内容。朋友圈和寄语可稍后手填。</p><button class="wide primary" id="apply">替换并查看</button>')
+
+async function collect(files,me,year,progress){
+let batch={names:new Map(),used:new Set(),ids:new Map(),dup:0},ok=[],bad=0,other=0,sys=0,failed=0,used=0
+for(let file of files){
+progress(++used,files.length)
+try{
+let r=parse(await file.text(),file.name.split('.').pop().toLowerCase(),me,year,batch)
+bad+=r.bad;other+=r.other;sys+=r.sys||0
+for(let x of r.ok)ok.push(x)
+}catch(e){failed++;if(files.length===1)throw e}
+}
+if(!ok.length)throw Error('没有有效消息，请检查年份与格式。无法读取的文件：'+failed)
+batch.ids.clear();progress(0,files.length)
+return {res:analyze(ok),bad,other,sys,failed,dup:batch.dup}
+}
+let worker=null
+function importFile(el){
+let files=Array.from(el.files).filter(f=>el.id==='folder'?/\.json$/i.test(f.name):/\.(json|csv|txt)$/i.test(f.name)),me=$('me').value.trim(),year=Number(d.year);el.value=''
+if(!files.length||!me||!/^\d{4}$/.test(d.year)){$('msg').textContent='请检查文件类型、年份和发送者。';return}
+modal('在本机合并记录','<p id="progress">准备读取…</p><progress style="width:100%" id="meter"></progress><button class="wide" onclick="closeBox()">取消导入</button>')
+let box=$('modal')
+function stop(){worker?.terminate();worker=null;box.onclose=null}
+box.onclose=stop
+function fail(s){stop();box.innerHTML='<p>'+esc(s)+'</p><button class="wide" onclick="closeBox()">返回</button>'}
+function progress(i,n){$('progress').textContent=i?'读取文件 '+i+' / '+n:'正在统计 '+n+' 份文件，请稍候…';if(i)$('meter').value=i/n;else $('meter').removeAttribute('value')}
+try{
+let url=URL.createObjectURL(new Blob(['const clip='+clip.toString()+';',parse.toString(),analyze.toString(),collect.toString(),'onmessage=e=>collect(...e.data,(i,n)=>postMessage({i,n})).then(result=>postMessage({result})).catch(err=>postMessage({error:err instanceof SyntaxError?"JSON 格式错误":err.message}))'],{type:'text/javascript'}))
+worker=new Worker(url);URL.revokeObjectURL(url)
+worker.onerror=()=>fail('后台读取失败，请使用新版 Chrome 或减少文件数量。')
+worker.onmessage=({data:x})=>{if(x.error)fail(x.error);else if(x.result){stop();finish(x.result)}else progress(x.i,x.n)}
+worker.postMessage([files,me,year])
+}catch{fail('浏览器不支持后台导入，请用 Chrome 打开。')}
+function finish({res,bad,other,sys,failed,dup}){
+modal('核对导入结果','<p>'+year+' 年共 '+fmt(res.sent+res.recv)+' 条消息，涉及 '+res.people+' 个会话。发出 '+res.sent+' 条，收到 '+res.recv+' 条。</p><p>选择 '+files.length+' 个文件，跳过不兼容或读取失败的文件 '+failed+' 个，去除重复消息 '+dup+' 条。排除 '+sys+' 条系统消息，跳过 '+bad+' 条格式或收发方向异常记录和 '+other+' 条其他年份的记录。</p>'+(!res.sent?'<p>未找到本人发言，请核对发送者名称。</p>':'')+'<p class="small">确认后替换当前内容。朋友圈和寄语可稍后手填。</p><button class="wide primary" id="apply">替换并查看</button>')
 $('apply').onclick=()=>{blank();Object.assign(d,res,{year,hide:[9,11]});for(let [i,k] of [[5,'fast'],[6,'phrases'],[7,'words']])if(!res[k])d.hide.push(i);closeBox();current=1;switchTab(1)}
-}catch(e){msg.textContent=e instanceof SyntaxError?'JSON 无法解析，请检查文件格式。':e.message}}
+}}
 function exportMenu(){modal('导出年度报告','<p>共 '+pages().length+' 页。仅保存勾选的内容，原始文件不会打包。'+(d.demo?'当前使用示例模板，请确认已替换所需数据。':'')+'</p><label class="row"><input type="checkbox" id="mask" '+(anon?'checked':'')+' onchange="anon=this.checked;render()">隐藏昵称和好友栏姓名</label><p class="small">常用语、寄语等自由文本可能含个人信息，请自行核对。</p><button class="primary wide" onclick="downloadBook()">下载翻页网页 · HTML</button><button class="wide" onclick="printBook()">打印 / 另存为 PDF</button>')}
 function printBook(){closeBox();$('print').innerHTML=pages().map(i=>'<div class="leaf">'+leaf(i)+'</div>').join('');window.print();$('print').innerHTML=''}
 function downloadBook(){
@@ -203,4 +249,5 @@ if(run){closeBox();importFile({files:[new File([encodeTable(a)],'聊天.csv')]})
 else{let out=encodeTable(a.map(r=>r.map(v=>/^\s*[=+@-]/.test(v)?"'"+v:v)));save('\ufeff'+out,'聊天记录.csv','text/csv');$('warn').textContent='已请求下载。若微信没有响应，可直接生成统计。'}}
 panel();render()
 </script></html>
+
 
