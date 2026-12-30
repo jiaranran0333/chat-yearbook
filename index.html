@@ -1,0 +1,163 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>聊年 · 年度聊天报告制作器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px Arial,"Microsoft Yahei",sans-serif;color:#191720;--v:#6842ed;--line:#e6e4ee;background:white}
+button,input,textarea,select{font:inherit;color:inherit}button,select,summary{cursor:pointer}button{background:white;border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:14px;font-weight:bold;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.15s}
+button:hover{filter:brightness(.95);transform:translateY(-1px)}button:disabled{opacity:.35;cursor:default}
+header,.row,nav,.bar{display:flex;gap:12px;align-items:center}header{padding:0 3vw;height:74px;border-bottom:1px solid var(--line)}.logo{font-size:24px;font-weight:1000;letter-spacing:-1px;display:flex;align-items:center;gap:9px}.sub{font-size:14px;color:#656174;border-left:1px solid #ddd;padding-left:16px}
+.space{flex:1}.primary{background:var(--v);color:white;border-color:var(--v)}.plain{border:none;background:transparent}.icon{width:19px;height:19px;flex:none}.small,small{font-size:13px;color:#706d7d;line-height:1.65}
+main{display:grid;grid-template-columns:clamp(350px,29vw,430px) 1fr;height:calc(100dvh - 74px)}
+aside{overflow:auto;padding:24px clamp(22px,2.1vw,36px);border-right:1px solid var(--line)}
+nav{gap:0;border-bottom:1px solid var(--line);justify-content:space-between;margin-bottom:24px}nav button{position:relative;padding:0 1px 16px;background:none;border:none;color:#797582;border-radius:0;font-size:15px}
+nav .on{color:var(--v)}nav .on:after{content:"";background:var(--v);width:100%;position:absolute;bottom:-1px;height:3px;border-radius:4px}
+h3{font-size:17px;margin:0 0 18px}h2{font-size:21px;margin:0 0 16px}label{display:block;font-size:14px;font-weight:600;margin:0 0 17px;min-width:0}input:not([type=checkbox]),textarea,select{border:1px solid #dfdce7;border-radius:9px;width:100%;padding:11px;margin-top:8px;background:white;outline-color:var(--v);font-weight:400;font-size:15px}textarea{resize:vertical;line-height:1.6}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}.row>label{flex:1}.colors{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.colors button{display:block;padding:5px;font-size:13px;font-weight:500}.colors i{display:block;height:46px;border-radius:6px;margin-bottom:6px}.colors .on{outline:2px solid var(--v);color:var(--v)}
+.hint{display:flex;gap:8px;margin-top:24px;background:#f6f5fa;padding:13px;border-radius:10px;align-items:center}
+.stage{position:relative;display:flex;align-items:center;justify-content:center;gap:22px;flex-direction:column;background:radial-gradient(#dcd9e9 1px,transparent 1.2px) 0 0/18px 18px,#f4f3fa;overflow:hidden}
+.view{position:relative;width:min(61%,(100dvh - 194px)*.625,476px);container-type:inline-size}
+#page{aspect-ratio:5/8;position:relative;overflow:hidden;border-radius:3.5cqw;box-shadow:0 15px 36px #25155526;background:var(--a);color:#17151d;isolation:isolate}
+.next,.prev{position:absolute;top:50%;margin-top:-23px;border-radius:50%;height:46px;width:46px;padding:0;box-shadow:0 3px 8px #2818510a}.next{left:calc(100% + 30px)}.prev{right:calc(100% + 30px)}
+.bar{font-size:14px;gap:14px}.bar button{padding:6px;background:none;border:none}.bar span{font-variant-numeric:tabular-nums}.bar b{color:var(--v)}.bar em{font-style:normal;border-left:1px solid #cbc8d6;padding-left:14px}
+article{position:absolute;inset:0;animation:pop .22s ease-out;overflow:hidden} @keyframes pop{from{opacity:.6;transform:translateY(5px)}}.art{display:block;width:100%;height:100%}
+.sheet{background:var(--paper);padding:7cqw;display:flex;flex-direction:column;gap:3.5cqw;line-height:1.45;overflow-wrap:anywhere;font-size:4cqw}
+.sheet .meta,.foot{display:flex;justify-content:space-between;align-items:center;font:bold 3.2cqw Arial;letter-spacing:.15cqw}.sheet .meta{border-bottom:.5cqw solid;padding-bottom:3cqw}
+.sheet h1{font-size:8.3cqw;font-weight:1000;letter-spacing:-.45cqw;line-height:1.13;margin:1cqw 0 2cqw}.foot{margin-top:auto;border-top:.45cqw solid;padding-top:3cqw}.big{font:italic 1000 19cqw/.99 Arial;letter-spacing:-1.2cqw;color:var(--a);-webkit-text-stroke:.43cqw #15141b;text-shadow:.8cqw .9cqw #15141b;margin:2cqw 0}
+.box{padding:3.6cqw;border:.55cqw solid;border-radius:4cqw;background:white;box-shadow:1cqw 1cqw #191720}.box b{font-size:6cqw}.split{display:flex;justify-content:space-between;gap:2cqw;align-items:center}.stripe{height:6cqw;border:.55cqw solid;background:var(--c);border-radius:6cqw;overflow:hidden;margin:2cqw 0}.stripe div{height:100%;background:var(--a)}.sheet p{margin:0}.rank{display:grid;grid-template-columns:7cqw 1fr auto;gap:3cqw;align-items:center;font-size:4.4cqw;border-bottom:.3cqw solid #17151e55;padding:2cqw 0}.rank span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rank i{background:var(--b);border:.45cqw solid;text-align:center;border-radius:2cqw;font-weight:900}
+.chart{display:flex;height:51cqw;align-items:end;justify-content:space-between;border-bottom:.6cqw solid;margin:6cqw 0 10cqw}.chart button{display:block;position:relative;border:solid .45cqw;border-bottom:none;border-radius:2cqw 2cqw 0 0;width:7%;padding:0;background:var(--a);min-height:1cqw}.chart span{white-space:nowrap;position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:2cqw;font-size:3.4cqw}.chart .sel{background:var(--c)}
+.stamp{display:inline-block;transform:rotate(-4deg);background:var(--b);padding:1.6cqw 4cqw;border:.55cqw solid;align-self:flex-start;font-weight:bold;box-shadow:.65cqw .65cqw;border-radius:12cqw}.sheet .tip{font-size:3.45cqw;color:#514c59}
+dialog{padding:26px;border:0;border-radius:20px;width:min(92vw,460px);box-shadow:0 18px 64px #0002;line-height:1.65}dialog::backdrop{background:#14112775}dialog .close{float:right;padding:5px}dialog button.wide,.wide{width:100%;margin:6px 0}dialog p{font-size:15px}input[type=checkbox]{accent-color:var(--v);width:17px;height:17px}
+.section{border-bottom:1px solid var(--line);padding:5px 0}.section button{flex:1;text-align:left;justify-content:flex-start;padding:10px 0}.section.active button{color:var(--v)}.edit{padding:10px 0}.section input{margin-right:4px}.badge{font-size:12px;font-weight:500;background:#f0edff;color:#6742cd;padding:4px 9px;border-radius:20px}
+.reader aside,.reader header,.reader #switch{display:none}.reader main{display:block;height:auto}.reader .stage{height:100dvh}.reader .view{width:min(72%,(100dvh - 115px)*.625,540px)}#exit{display:none;position:absolute;top:12px;left:16px;z-index:3}.reader #exit{display:flex}#switch{display:none}
+@media(max-width:780px){header{padding:0 12px;gap:7px;height:60px}.logo{font-size:20px;gap:4px}.sub,.helptext{display:none}header button{padding:8px 10px;font-size:13px}main{display:flex;flex-direction:column;height:auto}.stage{order:-1;gap:8px;padding:16px 0}.view{width:min(66vw,31dvh)}aside{padding:20px;overflow:visible}nav{position:sticky;top:0;background:white;z-index:1;padding-top:10px}.next,.prev{width:34px;height:34px;margin-top:-17px}.next{left:calc(100% + 12px)}.prev{right:calc(100% + 12px)}.reader .view{width:min(94%,(100dvh - 142px)*.625)}.reader .next,.reader .prev{top:calc(100% + 25px)}.reader .next{left:calc(100% - 34px)}.reader .prev{right:calc(100% - 34px)}.reader .stage{padding-top:52px;gap:12px}.reader .bar{gap:6px}.reader .bar em{padding-left:6px}.reader .bar button{display:none}}
+#print{display:none}@page{size:125mm 200mm;margin:0}@media print{body>*:not(#print){display:none!important}#print{display:block}.leaf{width:125mm;height:200mm;position:relative;container-type:inline-size;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}.leaf:last-child{break-after:auto}article{animation:none}}
+</style>
+<header><div class="logo"><svg width="38" height="38" viewBox="0 0 42 42"><g transform="rotate(-9 21 21)"><path d="M4 15Q4 4 16 4H26Q39 4 39 17V21Q39 33 25 33H19L9 39L10 31Q4 28 4 21Z" fill="#7040f9"/><path d="M15 13v5m11-5v5M13 22q8 10 16 0" fill="none" stroke="#e5ff4c" stroke-width="3.4" stroke-linecap="round"/></g></svg>聊年</div><span class="sub">年度聊天报告制作器</span><div class="space"></div><button class="plain" onclick="help()" data-i="help"><span class="helptext">使用指南</span></button><button onclick="readMode(true)" data-i="eye">预览</button><button class="primary" onclick="exportMenu()" data-i="down">导出报告</button></header>
+<main><aside><nav id="tabs"></nav><div id="form"></div></aside><div class="stage"><button id="exit" onclick="readMode(false)">返回编辑</button><div class="view"><div id="page"></div><button class="prev" data-i="prev" onclick="turn(-1)" aria-label="上一页"></button><button class="next" data-i="next" onclick="turn(1)" aria-label="下一页"></button></div><div class="bar"><button data-i="list" onclick="contents()" aria-label="目录"></button><span id="count"></span><em id="chapter"></em></div></div></main>
+<dialog id="modal"></dialog><div id="print"></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=n=>Number(n||0).toLocaleString('zh-CN'),pad=n=>('0'+n).slice(-2)
+const icons={help:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3v.1',down:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',eye:'M2 12Q12 -4 22 12Q12 28 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',list:'M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11',pen:'M4 20l1-5L17 3l4 4L9 19zM14 6l4 4',data:'M4 5q8-5 16 0v14q-8 5-16 0zM4 5q8 6 16 0M4 12q8 6 16 0',book:'M3 4h18v16H3zM8 4v16m4-11h5',lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3',close:'M6 6l12 12M6 18L18 6'}
+const ico=k=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'
+document.querySelectorAll('[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin',ico(b.dataset.i)))
+
+const themes=[['电光紫','#7646ff','#fff04b','#ff80cb','#f2edff','#c1ff55'],['热力橙','#ff542e','#ffea77','#92dfff','#fff1da','#ff9fdc'],['薄荷绿','#00b88a','#eaff68','#ff9ad2','#ecfff0','#80deff']]
+const chapters=['报告封面','聊天总览','月度趋势','聊天搭子','连续聊天','十秒回复','年度口头禅','关键词','表情与语音','朋友圈','年度颁奖','写给明年']
+let d={year:new Date().getFullYear(),title:'我的聊天年报',name:'小宇宙',line:'那些打过的字，都算数。',theme:0,demo:true,hide:[],sent:26736,recv:32184,days:357,people:138,months:'3820 4210 5260 4326 5428 6108 4732 5912 4780 4610 4744 4990',friends:'阿柚 12862\n土豆同学 8940\n小满 6393\n周末见 4200\n小陈 3280',streak:146,pal:'阿柚',period:'04.01 — 08.24',fast:'小满 63.4%\n阿柚 57.2%\n周末见 48.6%',phrases:'哈哈哈哈 369\n没问题 257\n出发 184\n晚安 157\n好耶 132',words:'周末 509\n旅行 327\n咖啡 228\n日落 180\n电影 165',emoji:3526,voice:719,posts:72,likes:1325,comments:496,award:'全年在线奖',winner:'阿柚',reason:'连续 146 天，和你聊过天气，也聊过宇宙。',letter:'明年也要记得，多说喜欢，常常见面。'}
+let current=0,tab=0,month=-1,anon=false,book=false,expanded=-1,raw=null
+const pages=()=>chapters.map((_,i)=>i).filter(i=>!d.hide.includes(i)),num=s=>Math.min(99999999,Math.max(0,Math.round(Number(s)||0))),clip=(s,n)=>Array.from(String(s||'')).slice(0,n).join('')
+function paint(){let t=themes[d.theme];['a','b','c','paper','lime'].forEach((x,i)=>document.body.style.setProperty('--'+x,t[i+1]))}
+function burst(x,y,r,n=13){return Array.from({length:n*2},(_,i)=>[x+Math.cos(i*Math.PI/n)*r*(i%2?.73:1),y+Math.sin(i*Math.PI/n)*r*(i%2?.73:1)].join(',')).join(' ')}
+function smile(){return '<g stroke="#14131a" stroke-width="5" stroke-linejoin="round"><polygon points="'+burst(0,0,91,15)+'" fill="var(--lime)"/><g fill="#14131a"><ellipse cx="-20" cy="-14" rx="5" ry="14"/><ellipse cx="19" cy="-14" rx="5" ry="14"/></g><path d="M-37 7Q-3 68 38 6m-81 4 12-6m62 0 13 6" stroke-width="7" stroke-linecap="round" fill="none"/></g>'}
+function cover(){
+let t=esc(d.title||'聊天年报'),name=esc(anon?'匿名':d.name||'我')
+return `<svg viewBox="0 0 500 800" class="art" xmlns="http://www.w3.org/2000/svg">
+<defs><pattern id="check" width="52" height="52" patternUnits="userSpaceOnUse"><rect width="52" height="52" fill="#fff"/><path d="M0 0h26v26H0zM26 26h26v26H26z"/></pattern>
+<g id="spark"><path d="M0-53Q5-5 43 0Q4 5 0 53Q-5 6-43 0Q-4-5 0-53Z" stroke="#15141b" stroke-width="4" fill="white"/></g></defs>
+<rect width="500" height="800" fill="var(--a)"/>
+<path d="M-80 537Q188 355 508 502T96 691Q-166 640 471 411" fill="none" stroke="white" opacity=".35" stroke-width="3"/>
+<g transform="translate(30 32)" fill="white"><path d="M0 12h33M16 -4v32M5 1l22 22M27 1 5 23" stroke="white" stroke-width="5"/><text x="44" y="19" font-size="18" font-weight="900" letter-spacing="2">CHAT RECAP</text><text x="440" y="19" text-anchor="end" font-size="17" font-weight="bold">VOL. ${esc(d.year)}</text></g>
+<g transform="rotate(-7 250 254)" stroke="#15141b" stroke-linejoin="round" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="1000">
+<g font-size="195" letter-spacing="-12" style="paint-order:stroke fill">${[1,0].map(i=>'<text x="'+(247+7*i)+'" y="'+(270+10*i)+'" textLength="440" lengthAdjust="spacingAndGlyphs" fill="'+(i?'#14131a':'var(--b)')+'" stroke-width="14">'+esc(d.year)+'</text>').join('')}</g>
+<g font-size="72" style="paint-order:stroke fill">${[1,0].map(i=>'<text x="'+(244+i*4)+'" y="'+(366+i*7)+'" textLength="'+Math.min(430,Array.from(d.title||'聊天年报').length*73)+'" lengthAdjust="spacingAndGlyphs" stroke-width="11" fill="'+(i?'#17151c':'white')+'">'+t+'</text>').join('')}</g></g>
+<use href="#spark" transform="translate(67 139) scale(.85)"/><use href="#spark" transform="translate(106 112) scale(.36)"/>
+<g transform="translate(410 434) rotate(12) scale(.86)">${smile()}</g>
+<g transform="translate(91 502) rotate(-15)" stroke="#17151e" stroke-width="6" stroke-linejoin="round"><path d="M-60-10q0-33 32-33h58q34 0 34 33v19q0 29-36 29H4l-34 21 4-21q-34 0-34-30Z" fill="#15141b" transform="translate(3 6)"/><path d="M-60-10q0-33 32-33h58q34 0 34 33v19q0 29-36 29H4l-34 21 4-21q-34 0-34-30Z" fill="var(--c)"/><circle cx="-24" r="5"/><circle r="5"/><circle cx="24" r="5"/></g>
+<use href="#spark" transform="translate(299 481) scale(.55)"/><use href="#spark" transform="translate(329 463) scale(.27)"/>
+<g text-anchor="middle" font-weight="bold"><g transform="translate(250 590) rotate(3)"><rect x="-129" y="-31" width="258" height="60" rx="30" fill="var(--b)" stroke="black" stroke-width="4"/><text y="9" font-size="${Math.min(25,208/(Array.from(anon?'匿名':d.name).length+4))}">@ ${name} 的年度限定</text></g><text x="250" y="675" fill="white" font-size="${Math.min(23,436/Math.max(1,Array.from(d.line).length))}">${esc(d.line)}</text></g>
+<g transform="translate(-20 737) rotate(-4)"><rect width="560" height="130" fill="url(#check)" stroke="black" stroke-width="4"/></g></svg>`}
+const rows=s=>String(s||'').split('\n').filter(x=>x.trim()).slice(0,6).map(x=>{let m=x.trim().match(/^(.*?)\s+([\d,.]+%?)$/);return m?[m[1],m[2]]:[x,'']})
+function rank(s,priv=false){return rows(s).map(([a,b],i)=>'<div class="rank"><i>'+(i+1)+'</i><span>'+esc(anon&&priv?'好友 '+pad(i+1):a)+'</span><b>'+esc(b)+'</b></div>').join('')||'暂无数据'}
+function content(i){
+let total=num(d.sent)+num(d.recv),ms=d.months.trim().split(/[，,\s]+/).map(num).slice(0,12);while(ms.length<12)ms.push(0)
+let max=Math.max(...ms),m=month<0?ms.indexOf(max):month
+const big=v=>'<div class="big" style="font-size:'+Math.min(22,148/Math.max(1,String(v).length))+'cqw">'+esc(v)+'</div>',box=(s,c='white')=>'<div class="box" style="background:'+c+'">'+s+'</div>',tag=s=>'<div class="stamp">'+s+'</div>',duo=(a,b)=>'<div class="split"><div>'+a+'</div><div>'+b+'</div></div>',tip=s=>'<p class="tip">'+s+'</p>',person=x=>esc(anon?'神秘好友':x||'未填写')
+let title=['','消息发射总量','哪月聊得最嗨？','最常联络的人','每天都在场','谁是秒回选手？','这句又说了！','聊得最多的话题','有声有色的一年','朋友圈放映室','特别颁给你','致下一年的我'][i]
+let html=['',tag('全年收发 / 条')+big(fmt(total))+box(duo('发出 <b>'+fmt(d.sent)+'</b>','收到 <b>'+fmt(d.recv)+'</b>')+'<div class="stripe"><div style="width:'+(total?d.sent/total*100:0)+'%"></div></div>'+duo('我发出的占比',total?(100*d.sent/total).toFixed(1)+'%':'—'))+box(duo('活跃天数<br><b>'+fmt(d.days)+'</b> 天','会话数量<br><b>'+fmt(d.people)+'</b> 个'),'var(--lime)'),
+tag('全年收发 · 按月')+'<div class="chart">'+ms.map((v,k)=>'<button aria-label="'+(k+1)+'月 '+v+' 条" onclick="month='+k+';render()" class="'+(k===m?'sel':'')+'" style="height:'+100*v/(max||1)+'%"><span>'+(k+1)+'</span></button>').join('')+'</div>'+box(duo((m+1)+' 月','<b>'+fmt(ms[m])+' 条</b>'),'var(--b)')+tip('点选柱形，查看单月消息数。'),
+tag('聊天对象 / 消息条数')+'<div>'+rank(d.friends,true)+'</div>',
+tag('最长连续聊天天数')+big(fmt(d.streak))+'天'+box('<b>'+person(d.pal)+'</b><br>'+esc(d.period),'var(--lime)')+tip('同一会话中，每个自然日都有消息，任一方发言即可。'),
+tag('10 秒内回复占比')+'<div>'+rank(d.fast,true)+'</div>'+tip('仅统计我发出后紧接着对方回复、间隔不超过 30 分钟的轮次。样本少时比例仅供参考。'),
+tag('发出的完整短句 / 次')+'<div>'+rank(d.phrases)+'</div>',
+tag('我的高频词 / 消息数')+'<div>'+rank(d.words)+'</div>'+tip('同一条消息里的相同词只计一次。'),
+tag('收发合计')+big(fmt(d.emoji))+'条表情包'+box('语音消息<br><b>'+fmt(d.voice)+' 条</b>','var(--c)')+tip('导入时根据消息类型统计，不含文字中的 emoji。'),
+tag('全年发布')+big(fmt(d.posts))+'条动态'+box(duo('收到的赞<br><b>'+fmt(d.likes)+'</b>','收到的评论<br><b>'+fmt(d.comments)+'</b>'),'var(--lime)'),
+'<svg viewBox="-100 -100 200 200" style="height:38cqw;flex:none">'+smile()+'</svg>'+box('<b>'+esc(d.award)+'</b><br>'+person(d.winner),'var(--b)')+'<p>'+esc(d.reason)+'</p>',
+tag(esc(d.year)+' / 私人信件')+box('<div style="white-space:normal;font-size:4.6cqw;line-height:1.7">'+esc(d.letter)+'</div>')][i]
+return '<div class="sheet" style="height:100%"><div class="meta"><span>✳ CHAT RECAP</span><span>'+esc(d.year)+'</span></div><h1>'+title+'</h1>'+html+'<div class="foot"><span>聊年 ✦ '+chapters[i]+'</span><span>'+pad(pages().indexOf(i)+1)+' / '+pad(pages().length)+'</span></div></div>'}
+function leaf(i){return '<article>'+(i?content(i):cover())+'</article>'}
+function render(){paint();let p=pages();if(!p.includes(current))current=0;$('page').innerHTML=leaf(current);$('chapter').textContent=chapters[current];$('count').innerHTML='<b>'+pad(p.indexOf(current)+1)+'</b> / '+pad(p.length)}
+function go(i){current=i;render();if(tab===1&&!book){expanded=i;panel()}}
+function turn(k){let p=pages();go(p[(p.indexOf(current)+p.length+k)%p.length])}
+
+const fields=[[],[['sent','发出消息',0],['recv','收到消息',0],['days','活跃天数',0],['people','会话数',0]],[['months','1 至 12 月收发量，用空格分隔',112]],[['friends','好友及条数',-1]],[['streak','连续天数',0],['pal','好友',10],['period','起止日期',22]],[['fast','好友及回复比例',-1]],[['phrases','常用短句及次数',-1]],[['words','关键词及次数',-1]],[['emoji','表情包条数',0],['voice','语音条数',0]],[['posts','动态数',0],['likes','点赞数',0],['comments','评论数',0]],[['award','奖项',10],['winner','获奖人',10],['reason','颁奖词',48]],[['letter','想对自己说的话',96]]]
+function field(k,l,n){let attr=' oninput="d.'+k+'='+(n===0?'num(this.value)':'this.value')+';month=-1;render()" ',v=esc(d[k]);return '<label>'+l+(n<0?'<br><small>每行一项，名称和数字用空格隔开，最多展示 6 行</small>':'')+(n<0||n>36?'<textarea rows="'+(n<0?5:3)+'" maxlength="'+(n<0?350:n)+'" '+attr+'>'+v+'</textarea>':'<input '+attr+(n===0?'type="number" min="0" max="99999999"':'maxlength="'+n+'"')+' value="'+v+'">')+'</label>'}
+function switchTab(i){tab=i;if(i===0)current=0;if(i===1){if(!current)current=pages()[1]||0;expanded=current}panel();render();document.querySelector('aside').scrollTop=0}
+function toggle(i){if(d.hide.includes(i)){d.hide=d.hide.filter(x=>x!==i);go(i)}else{d.hide.push(i);if(i===current)current=0;expanded=-1;panel();render()}}
+function panel(){
+$('tabs').innerHTML=['封面设计','报告内容','数据导入'].map((v,i)=>'<button onclick="switchTab('+i+')" class="'+(tab===i?'on':'')+'">'+ico(['pen','book','data'][i])+v+'</button>').join('')
+let badge=d.demo?'<span class="badge">示例数据</span>':''
+$('form').innerHTML=tab===0?'<div class="row" style="margin-bottom:18px"><strong>基本信息</strong><div class="space"></div>'+badge+'</div>'+field('title','报告标题',10)+'<div class="row">'+field('name','昵称',10)+field('year','报告年份',4)+'</div>'+field('line','封面寄语',22)+'<hr><h3>配色主题</h3><div class="colors">'+themes.map(([name,a,b,c],i)=>'<button class="'+(i===d.theme?'on':'')+'" onclick="d.theme='+i+';panel();render()"><i style="background:linear-gradient(118deg,'+a+' 49%,'+b+' 49% 74%,'+c+' 74%)"></i>'+name+'</button>').join('')+'</div><div class="hint small">'+ico('lock')+'数据仅在本机处理，关闭前记得导出。</div>':tab===1?'<div class="row"><strong>选择展示章节</strong><div class="space"></div>'+badge+'</div><p class="small">点击章节编辑，取消勾选可隐藏该页。</p>'+chapters.slice(1).map((name,j)=>{let i=j+1,show=!d.hide.includes(i),open=expanded===i&&show;return '<div class="section '+(open?'active':'')+'"><div class="row"><input type="checkbox" aria-label="展示'+name+'" '+(show?'checked':'')+' onchange="toggle('+i+')"><button class="plain" onclick="'+(show?(open?'expanded=-1;panel()':'go('+i+')'):'toggle('+i+')')+'">'+name+'<span class="space"></span>'+(open?'−':'+')+'</button></div>'+(open?'<div class="edit">'+fields[i].map(a=>field(...a)).join('')+'</div>':'')+'</div>'}).join('')+'<button class="wide" onclick="clearAsk()">清空统计，手动填写</button>':
+'<h3>导入聊天记录</h3><p class="small">选择已整理的单聊明文文件。导入后会替换统计数据，保留封面设计，年份按下方设置。</p>'+field('year','统计年份',4)+'<label>记录中代表自己的发送者名称<input id="me" value="我"></label><input id="file" type="file" hidden accept=".csv,.json,.txt" onchange="importFile(this)"><button class="wide primary" onclick="$(\'file\').click()">选择 CSV / JSON / TXT 文件</button><button class="wide" onclick="sample()">下载 CSV 模板</button><p id="msg" role="status"></p><details><summary>查看文件格式</summary><p class="small">UTF-8，每行一条。CSV 表头为 时间,好友,发送者,内容,类型。JSON 使用同样字段的对象数组，也支持 time、friend、sender、content、type。TXT 用制表符分隔这五列，无表头。时间精确到秒，按文件中的本地时间统计。类型可填文本、语音、表情、图片。仅支持整理后的单聊记录。</p></details><hr><h3>没有聊天文件？</h3><button class="wide" onclick="clearAsk()">从空白开始手填</button><button class="wide" onclick="switchTab(1)">编辑当前数据</button>'
+}
+function blank(){for(let a of fields.flat())d[a[0]]=a[2]===0?0:'';d.demo=false;d.hide=[];month=-1}
+function clearAsk(){modal('清空当前统计？','<p>保留封面设置，清除所有章节内容。此操作无法撤销。</p><button class="primary wide" onclick="blank();current=1;switchTab(1);closeBox()">清空并填写</button>')}
+function modal(title,html){$('modal').innerHTML='<button class="close plain" aria-label="关闭" onclick="closeBox()">'+ico('close')+'</button><h2>'+title+'</h2>'+html;$('modal').showModal()}
+function closeBox(){$('modal').close()}
+function help(){modal('制作你的聊天年报','<p><b>1　定制封面</b><br>更改标题、昵称、年份和配色。初始统计为虚构示例。</p><p><b>2　填写或导入</b><br>在「报告内容」手填或隐藏章节，也可以去「数据导入」下载模板。修改封面年份不会重新计算，切换统计年份请重新导入。</p><p><b>3　预览和保存</b><br>左右滑动或用方向键翻页。导出后可离线阅读。请检查昵称、常用语等隐私信息。</p><p class="small">不连接微信，不上传文件。刷新页面会丢失编辑内容。</p>')}
+function contents(){modal('报告目录',pages().map((i,j)=>'<button class="wide" onclick="go('+i+');closeBox()">'+pad(j+1)+'　'+chapters[i]+'</button>').join(''))}
+function readMode(on){document.body.classList.toggle('reader',on);if(on){current=0;render()}else if(tab===1)switchTab(1);scrollTo(0,0)}
+let start
+$('page').ontouchstart=e=>start=e.touches[0].clientX
+$('page').ontouchend=e=>{let diff=e.changedTouches[0].clientX-start;if(Math.abs(diff)>50)turn(diff>0?-1:1)}
+document.onkeydown=e=>{if($('modal').open||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight')turn(1);if(e.key==='ArrowLeft')turn(-1);if(e.key==='Escape'&&!book)readMode(false)}
+function save(s,name,mime){let url=URL.createObjectURL(new Blob([s],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)}
+function sample(){save('\ufeff时间,好友,发送者,内容,类型\r\n'+[1,2,3].flatMap(i=>['12:00:00,阿梨,我,周末见,文本','12:00:05,阿梨,阿梨,好呀,文本','12:01:00,阿梨,我,[表情],表情'].map(s=>(Number(d.year)||2026)+'-01-0'+i+' '+s)).join('\r\n'),'单聊模板.csv','text/csv')}
+function csv(s){let out=[],row=[],str='',q=false;for(let i=0;i<s.length;i++){let c=s[i];if(c==='"'){if(q&&s[i+1]==='"'){str+=c;i++}else q=!q}else if(!q&&(c===','||c==='\n')){row.push(str.trim());str='';if(c==='\n'){out.push(row);row=[]}}else str+=c}if(q)throw Error('CSV 引号不完整');if(row.length||str.trim())out.push([...row,str.trim()]);return out}
+function parse(s,ext,me,y){
+s=s.replace(/^\uFEFF/,'').trim();let rows
+if(ext==='json'){rows=JSON.parse(s);if(!Array.isArray(rows))throw Error('JSON 应为数组')}
+else{let a=ext==='csv'?csv(s):s.split(/\r?\n/).map(x=>x.split('\t'));let head=ext==='csv'?a.shift():['时间','好友','发送者','内容','类型'];rows=a.map(x=>Object.fromEntries(head.map((v,i)=>[v,x[i]])))}
+let ok=[],bad=0,other=0
+for(let r of rows){let t=String(r?.时间??r?.time??r?.timestamp??'').trim(),f=String(r?.好友??r?.friend??'').trim(),who=String(r?.发送者??r?.sender??'').trim(),msg=String(r?.内容??r?.content??'').trim(),type=String(r?.类型??r?.type??'文本').trim().toLowerCase()
+let m=t.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})[ T](\d{1,2}):(\d{2}):(\d{2})$/)
+if(!m||!who||!f){bad++;continue}
+let [,yr,mo,day,h,min,sec]=m.map(Number),time=Date.UTC(yr,mo-1,day,h,min,sec)/1000
+if(mo<1||mo>12||day<1||day>new Date(Date.UTC(yr,mo,0)).getUTCDate()||h>23||min>59||sec>59){bad++;continue}
+if(yr!==y){other++;continue}
+ok.push({time,f,mine:who===me,msg,type,mo,day:Math.floor(time/86400)})}
+if(!ok.length)throw Error('该年份没有有效记录。请检查时间、列名和年份。')
+return {ok,bad,other}}
+
+function analyze(a){
+let friends=new Map(),days=new Set(),words=new Map(),phrases=new Map(),months=Array(12).fill(0),sent=0,emoji=0,voice=0,best=0,pal='',end=0
+let seg=globalThis.Intl?.Segmenter?new Intl.Segmenter('zh',{granularity:'word'}):null
+const inc=(m,s)=>m.set(s,(m.get(s)||0)+1)
+for(let r of a.sort((a,b)=>a.time-b.time)){
+let {time,f,mine,msg,type,mo,day}=r;months[mo-1]++;days.add(day)
+let x=friends.get(f)||{count:0,n:0,fast:0,streak:0}
+if(x.mine&&!mine&&time-x.time<=1800){x.n++;if(time-x.time<=10)x.fast++}
+if(day!==x.day){x.streak=x.day===day-1?x.streak+1:1;if(x.streak>best){best=x.streak;pal=f;end=day}}
+x.count++;Object.assign(x,{mine,time,day});friends.set(f,x)
+if(['表情','表情包','动画表情','sticker','emoji','47'].includes(type))emoji++
+if(['语音','voice','34'].includes(type))voice++
+if(mine){sent++;if(msg&&['文本','text','1',''].includes(type)){
+if(msg.length<=15)inc(phrases,msg.replace(/\s+/g,' '))
+let w=seg?Array.from(seg.segment(msg.slice(0,1000)),z=>z.isWordLike?z.segment:''):msg.split(/\s+/)
+for(let v of new Set(w))if(v.length>1&&v.length<=10&&!/^\d+$/.test(v)&&!['我们','你们','他们','这个','就是','什么','一个','可以','不是','自己','还是','怎么','没有'].includes(v))inc(words,v)
+}}}
+const top=m=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>clip(k,16)+' '+v).join('\n'),date=k=>new Date(k*86400000).toISOString().slice(5,10).replace('-','.')
+return {sent,recv:a.length-sent,people:friends.size,days:days.size,months:months.join(' '),friends:top([...friends].map(([k,x])=>[k,x.count])),streak:best,pal:clip(pal,10),period:date(end-best+1)+' — '+date(end),fast:[...friends].filter(([,x])=>x.n).sort(([,x],[,y])=>y.fast/y.n-x.fast/x.n).slice(0,6).map(([k,x])=>clip(k,12)+'（'+x.n+'次） '+(100*x.fast/x.n).toFixed(1)+'%').join('\n'),phrases:top(phrases),words:top(words),emoji,voice,award:'连续打卡奖',winner:clip(pal,10),reason:'最长连续聊天 '+best+' 天。谢谢你，把普通的一天也变得值得分享。'}}
+async function importFile(el){let file=el.files[0];if(!file)return;let msg=$('msg'),me=$('me').value.trim(),year=Number(d.year);el.value=''
+try{if(!me||!/^\d{4}$/.test(d.year))throw Error('请填写四位年份和自己的名称。');msg.textContent='正在本机统计…';let {ok,bad,other}=parse(await file.text(),file.name.split('.').pop().toLowerCase(),me,year)
+let res=analyze(ok);msg.textContent=''
+modal('核对导入结果','<p>'+year+' 年共 '+fmt(ok.length)+' 条消息，涉及 '+res.people+' 个会话。发出 '+res.sent+' 条，收到 '+res.recv+' 条。</p><p>跳过 '+bad+' 条格式异常记录和 '+other+' 条其他年份的记录。</p>'+(!res.sent?'<p>未找到本人发言，请核对发送者名称。</p>':'')+'<p class="small">确认后替换当前内容。朋友圈和寄语可稍后手填。</p><button class="wide primary" id="apply">替换并查看</button>')
+$('apply').onclick=()=>{blank();Object.assign(d,res,{year,hide:[9,11]});for(let [i,k] of [[5,'fast'],[6,'phrases'],[7,'words']])if(!res[k])d.hide.push(i);closeBox();current=1;switchTab(1)}
+}catch(e){msg.textContent=e instanceof SyntaxError?'JSON 无法解析，请检查文件格式。':e.message}}
+function exportMenu(){modal('导出年度报告','<p>共 '+pages().length+' 页。仅保存勾选的内容，原始文件不会打包。'+(d.demo?'当前使用示例模板，请确认已替换所需数据。':'')+'</p><label class="row"><input type="checkbox" id="mask" '+(anon?'checked':'')+' onchange="anon=this.checked;render()">隐藏昵称和好友栏姓名</label><p class="small">常用语、寄语等自由文本可能含个人信息，请自行核对。</p><button class="primary wide" onclick="downloadBook()">下载翻页网页 · HTML</button><button class="wide" onclick="printBook()">打印 / 另存为 PDF</button>')}
+function printBook(){closeBox();$('print').innerHTML=pages().map(i=>'<div class="leaf">'+leaf(i)+'</div>').join('');window.print();$('print').innerHTML=''}
+function downloadBook(){
+let arr=pages().map(i=>[chapters[i],leaf(i)]),stage=document.querySelector('.stage').cloneNode(true);stage.querySelector('#exit').remove();stage.querySelector('#page').innerHTML=''
+let src='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>聊年 · 年度报告</title><style>'+document.querySelector('style').textContent+'</style><body class="reader" style="'+document.body.style.cssText+'"><main>'+stage.outerHTML+'</main><dialog id="modal"></dialog><div id="print"></div><script>const arr='+JSON.stringify(arr).replace(/</g,'\\u003c')+`, $=id=>document.getElementById(id);let i=0,start;function show(){let [name,html]=arr[i];$('page').innerHTML=html;$('count').textContent=(i+1)+' / '+arr.length;$('chapter').textContent=name;let buttons=[...document.querySelectorAll('.chart button')];buttons.forEach(b=>b.onclick=()=>{buttons.forEach(z=>z.classList.toggle('sel',z===b));document.querySelector('.box').textContent=b.getAttribute('aria-label')})}function turn(n){i=(i+n+arr.length)%arr.length;show()}function contents(){$('modal').innerHTML=arr.map(([n],k)=>'<button class="wide" onclick="i='+k+';show();$(\\'modal\\').close()">'+n+'</button>').join('');$('modal').showModal()}document.onkeydown=e=>{if(e.key==='ArrowLeft')turn(-1);if(e.key==='ArrowRight')turn(1)};$('page').ontouchstart=e=>start=e.touches[0].clientX;$('page').ontouchend=e=>{let v=e.changedTouches[0].clientX-start;if(Math.abs(v)>50)turn(v>0?-1:1)};show()<\/script></body></html>`
+save(src,'聊年-年度报告.html','text/html');closeBox()}
+panel();render()
+</script></html>
+
